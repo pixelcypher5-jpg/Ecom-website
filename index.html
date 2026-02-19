@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaCart - Experimental Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#ff007f;
+    --secondary:#001f7f;
+    --bg:#f8f9fb;
+    --card:#ffffff;
+    --text:#111;
+}
+
+body.dark{
+    --bg:#121212;
+    --card:#1e1e1e;
+    --text:#ffffff;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    transition:0.3s;
+}
+
+/* NAVBAR */
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 8%;
+    background:var(--card);
+    box-shadow:0 2px 15px rgba(0,0,0,0.05);
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.logo{
+    height:50px;
+}
+
+.nav-right{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+button{
+    cursor:pointer;
+}
+
+/* HERO */
+.hero{
+    padding:100px 8%;
+    text-align:center;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:white;
+}
+
+.hero h1{
+    font-size:3rem;
+    margin-bottom:15px;
+}
+
+.hero button{
+    padding:12px 30px;
+    border:none;
+    border-radius:30px;
+    background:white;
+    color:var(--primary);
+    font-weight:600;
+}
+
+/* PRODUCTS */
+.products{
+    padding:80px 8%;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:30px;
+}
+
+.card{
+    background:var(--card);
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.05);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+}
+
+.card img{
+    width:100%;
+    border-radius:10px;
+}
+
+.card h3{
+    margin:10px 0;
+}
+
+.price{
+    color:var(--primary);
+    font-weight:600;
+}
+
+.card button{
+    margin-top:10px;
+    padding:10px;
+    border:none;
+    background:var(--primary);
+    color:white;
+    border-radius:20px;
+}
+
+/* CART SIDEBAR */
+.cart-sidebar{
+    position:fixed;
+    right:-400px;
+    top:0;
+    width:350px;
+    height:100%;
+    background:var(--card);
+    box-shadow:-5px 0 20px rgba(0,0,0,0.2);
+    padding:20px;
+    transition:0.3s;
+    overflow:auto;
+    z-index:200;
+}
+
+.cart-sidebar.open{
+    right:0;
+}
+
+.cart-item{
+    margin-bottom:15px;
+    border-bottom:1px solid #ccc;
+    padding-bottom:10px;
+}
+
+.checkout-btn{
+    width:100%;
+    padding:12px;
+    background:var(--secondary);
+    color:white;
+    border:none;
+    margin-top:20px;
+}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:300;
+}
+
+.modal-content{
+    background:var(--card);
+    padding:30px;
+    border-radius:15px;
+    width:90%;
+    max-width:500px;
+}
+
+.modal.show{
+    display:flex;
+}
+
+/* CHECKOUT PAGE */
+.checkout{
+    display:none;
+    padding:80px 8%;
+}
+
+.checkout input{
+    width:100%;
+    padding:10px;
+    margin-bottom:15px;
+}
+
+footer{
+    text-align:center;
+    padding:30px;
+    background:var(--card);
+    margin-top:50px;
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+    <img src="logo.png" class="logo">
+    <div class="nav-right">
+        <button onclick="toggleDark()">🌙</button>
+        <button onclick="openCart()">🛒 (<span id="cart-count">0</span>)</button>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Smart Finds. Better Prices.</h1>
+    <p>Experimental Shopify-Style Store</p>
+    <button onclick="scrollToProducts()">Shop Now</button>
+</section>
+
+<section class="products" id="products">
+    <div class="grid" id="product-grid"></div>
+</section>
+
+<!-- CART -->
+<div class="cart-sidebar" id="cart">
+    <h2>Your Cart</h2>
+    <div id="cart-items"></div>
+    <h3>Total: $<span id="cart-total">0</span></h3>
+    <button class="checkout-btn" onclick="goToCheckout()">Checkout</button>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2 id="modal-title"></h2>
+        <p id="modal-price"></p>
+        <p>High quality premium product. Perfect for everyday use.</p>
+        <button onclick="addFromModal()">Add to Cart</button>
+        <button onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<!-- CHECKOUT -->
+<section class="checkout" id="checkout">
+    <h2>Checkout</h2>
+    <input placeholder="Full Name">
+    <input placeholder="Email">
+    <input placeholder="Address">
+    <button class="checkout-btn" onclick="placeOrder()">Place Order</button>
+</section>
+
+<footer>
+© 2026 NovaCart Experimental Store
+</footer>
+
+<script>
+const products=[
+    {id:1,name:"Wireless Headphones",price:49},
+    {id:2,name:"Smart Watch",price:89},
+    {id:3,name:"Portable Speaker",price:39}
+];
+
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+let selectedProduct=null;
+
+function renderProducts(){
+    const grid=document.getElementById("product-grid");
+    grid.innerHTML="";
+    products.forEach(p=>{
+        grid.innerHTML+=`
+        <div class="card">
+            <img src="https://picsum.photos/400?random=${p.id}">
+            <h3>${p.name}</h3>
+            <div class="price">$${p.price}</div>
+            <button onclick="openModal(${p.id})">View</button>
+        </div>`;
+    });
+}
+renderProducts();
+updateCartUI();
+
+function openModal(id){
+    selectedProduct=products.find(p=>p.id===id);
+    document.getElementById("modal-title").innerText=selectedProduct.name;
+    document.getElementById("modal-price").innerText="$"+selectedProduct.price;
+    document.getElementById("modal").classList.add("show");
+}
+
+function closeModal(){
+    document.getElementById("modal").classList.remove("show");
+}
+
+function addFromModal(){
+    cart.push(selectedProduct);
+    localStorage.setItem("cart",JSON.stringify(cart));
+    closeModal();
+    updateCartUI();
+}
+
+function openCart(){
+    document.getElementById("cart").classList.toggle("open");
+}
+
+function updateCartUI(){
+    document.getElementById("cart-count").innerText=cart.length;
+    const items=document.getElementById("cart-items");
+    items.innerHTML="";
+    let total=0;
+    cart.forEach(item=>{
+        total+=item.price;
+        items.innerHTML+=`<div class="cart-item">${item.name} - $${item.price}</div>`;
+    });
+    document.getElementById("cart-total").innerText=total;
+}
+
+function goToCheckout(){
+    document.getElementById("checkout").style.display="block";
+    window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+
+function placeOrder(){
+    alert("Order placed successfully! (Experimental)");
+    cart=[];
+    localStorage.removeItem("cart");
+    updateCartUI();
+}
+
+function scrollToProducts(){
+    document.getElementById("products").scrollIntoView({behavior:"smooth"});
+}
+
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
